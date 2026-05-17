@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logiciel Gestion Sinistres - Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f5f5f5;
+            color: #212121;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* HOME */
+        .view { display: none; }
+        .view.active { display: block; }
+
+        .home {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            background: white;
+        }
+
+        .home h1 {
+            font-size: 32px;
+            margin-bottom: 0.5rem;
+            color: #0D47A1;
+        }
+
+        .home p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .home-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .home-btn {
+            padding: 2rem;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .home-btn:hover {
+            border-color: #0D47A1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .home-btn-icon {
+            font-size: 32px;
+            margin-bottom: 1rem;
+        }
+
+        .home-btn h3 {
+            font-size: 18px;
+            margin-bottom: 0.5rem;
+            color: #212121;
+        }
+
+        .home-btn p {
+            font-size: 13px;
+            color: #999;
+            margin: 0;
+        }
+
+        /* HEADER */
+        .header {
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 1rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            font-size: 20px;
+            color: #0D47A1;
+        }
+
+        .header-sub {
+            font-size: 12px;
+            color: #999;
+            margin-top: 0.25rem;
+        }
+
+        .btn-back {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #212121;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            background: #f5f5f5;
+        }
+
+        .btn-primary {
+            padding: 0.5rem 1.5rem;
+            background: #0D47A1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #0a35a1;
+        }
+
+        /* MANAGER VIEW */
+        .manager {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .manager-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .manager-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        .copro-card {
+            padding: 1.25rem;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copro-card:hover {
+            border-color: #0D47A1;
+            box-shadow: 0 2px 8px rgba(13, 71, 161, 0.1);
+        }
+
+        .copro-address {
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 0.25rem;
+        }
+
+        .copro-ref {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 0.75rem;
+        }
+
+        .copro-divider {
+            border-top: 1px solid #e0e0e0;
+            padding: 0.75rem 0;
+            margin: 0.75rem 0;
+        }
+
+        .copro-contact-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 0.25rem;
+        }
+
+        .copro-contact {
+            font-weight: 500;
+            font-size: 13px;
+            margin-bottom: 0.75rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* DETAIL VIEW */
+        .detail {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .info-box {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-box h3 {
+            font-size: 16px;
+            margin-bottom: 1rem;
+            color: #0D47A1;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .info-item {
+            font-size: 11px;
+            color: #999;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-value {
+            font-size: 13px;
+            color: #212121;
+        }
+
+        .sinistre-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 12px;
+        }
+
+        .sinistre-header {
+            margin-bottom: 0.75rem;
+        }
+
+        .sinistre-id {
+            font-weight: 500;
+            font-size: 14px;
+            color: #0D47A1;
+        }
+
+        .sinistre-meta {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .sinistre-notes {
+            font-size: 13px;
+            color: #666;
+            margin: 0.75rem 0;
+        }
+
+        .empty-state {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            color: #999;
+        }
+
+        /* FORM VIEW */
+        .form-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #212121;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #0D47A1;
+            box-shadow: 0 0 0 3px rgba(13, 71, 161, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 1rem;
+            background: #f5f5f5;
+            border: 2px dashed #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .file-input-label:hover {
+            background: #efefef;
+            border-color: #0D47A1;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .photo-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 1rem;
+        }
+
+        .photo-item {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            background: #f5f5f5;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .btn-submit {
+            padding: 0.75rem 2rem;
+            background: #0D47A1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: #0a35a1;
+        }
+
+        .btn-cancel {
+            padding: 0.75rem 2rem;
+            background: transparent;
+            color: #0D47A1;
+            border: 1px solid #0D47A1;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background: #f5f5f5;
+        }
+
+        .required {
+            color: #d32f2f;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home-view" class="view active">
+    <div class="home">
+        <div>
+            <h1>Gestion Sinistres & Copropriétés</h1>
+            <p>Prototype interactif - Cliquez pour explorer</p>
+        </div>
+        <div class="home-grid">
+            <div class="home-btn" onclick="showView('manager')">
+                <div class="home-btn-icon">👥</div>
+                <h3>Gestionnaire</h3>
+                <p>Voir mes copros et sinistres</p>
+            </div>
+            <div class="home-btn" onclick="showView('admin')">
+                <div class="home-btn-icon">⚙️</div>
+                <h3>Gestionnaire Sinistres</h3>
+                <p>Gérer tous les dossiers</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MANAGER -->
+<div id="manager-view" class="view">
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h2>Mes Copropriétés</h2>
+            </div>
+            <button class="btn-back" onclick="showView('home')">← Retour</button>
+        </div>
+    </div>
+    <div class="manager container">
+        <div class="manager-grid">
+            <div class="copro-card" onclick="showDetail(1)">
+                <div class="copro-address">📍 Rue de la Paix #45</div>
+                <div class="copro-ref">Ref: CAP-2024-001</div>
+                <div class="copro-divider"></div>
+                <div class="copro-contact-label">Contact</div>
+                <div class="copro-contact">Jean Dupont</div>
+                <div class="status-badge status-warning">🔔 1 sinistre</div>
+            </div>
+            <div class="copro-card" onclick="showDetail(2)">
+                <div class="copro-address">📍 Boulevard Central #12</div>
+                <div class="copro-ref">Ref: CAP-2024-002</div>
+                <div class="copro-divider"></div>
+                <div class="copro-contact-label">Contact</div>
+                <div class="copro-contact">Marie Martin</div>
+                <div class="status-badge status-success">✅ À jour</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DETAIL -->
+<div id="detail-view" class="view">
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h2 id="detail-address"></h2>
+                <p class="header-sub" id="detail-ref"></p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <button class="btn-primary" onclick="showForm()">➕ Nouveau sinistre</button>
+                <button class="btn-back" onclick="showView('manager')">← Retour</button>
+            </div>
+        </div>
+    </div>
+    <div class="detail container">
+        <div class="info-box">
+            <h3>Infos Copropriété</h3>
+            <div class="info-grid">
+                <div>
+                    <div class="info-item">CONTACT</div>
+                    <div class="info-value" id="detail-contact"></div>
+                </div>
+                <div>
+                    <div class="info-item">TÉLÉPHONE</div>
+                    <div class="info-value" id="detail-phone"></div>
+                </div>
+                <div>
+                    <div class="info-item">EMAIL</div>
+                    <div class="info-value" id="detail-email"></div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3 style="color: #0D47A1; margin-bottom: 1rem;">Sinistres</h3>
+            <div id="sinistres-list"></div>
+        </div>
+    </div>
+</div>
+
+<!-- FORM -->
+<div id="form-view" class="view">
+    <div class="header">
+        <div class="header-content">
+            <h2>Nouveau sinistre - <span id="form-copro-name"></span></h2>
+            <button class="btn-back" onclick="goBackToDetail()">← Retour</button>
+        </div>
+    </div>
+    <div class="detail container">
+        <div class="form-container">
+            <form onsubmit="submitForm(event)">
+                <div class="form-group">
+                    <label>Type de sinistre <span class="required">*</span></label>
+                    <select id="type-sinistre" required>
+                        <option value="">-- Sélectionner --</option>
+                        <option value="degat-eaux">Dégâts des eaux</option>
+                        <option value="humidite">Humidité</option>
+                        <option value="infiltration">Infiltration</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Zone affectée <span class="required">*</span></label>
+                        <select id="zone-affected" required>
+                            <option value="">-- Sélectionner --</option>
+                            <option value="cuisine">Cuisine</option>
+                            <option value="salle-bain">Salle de bain</option>
+                            <option value="chambre">Chambre</option>
+                            <option value="salon">Salon</option>
+                            <option value="couloir">Couloir</option>
+                            <option value="terrasse">Terrasse / Balcon</option>
+                            <option value="cave">Cave / Sous-sol</option>
+                            <option value="toiture">Toiture / Combles</option>
+                            <option value="autre">Autre</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date de découverte <span class="required">*</span></label>
+                        <input type="date" id="date-discovery" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Cause suspectée <span class="required">*</span></label>
+                    <textarea id="cause" placeholder="Ex: Fuite tuyauterie, problème d'étanchéité, etc." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Mesures prises en urgence</label>
+                    <textarea id="mesures" placeholder="Ex: Appel plombier, isolation de la zone, ventilation, etc."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Observations détaillées</label>
+                    <textarea id="observations" placeholder="Description de l'étendue du dégât, matériaux affectés, etc."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Sinistres précédents sur ce bien</label>
+                    <textarea id="sinistres-precedents" placeholder="Ex: Dégât des eaux en 2022, infiltration toiture en 2023, etc."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>📸 Ajouter des photos</label>
+                    <div class="file-input-wrapper">
+                        <label class="file-input-label">
+                            Cliquez ou glissez-déposez les images
+                            <input type="file" id="photos" multiple accept="image/*" onchange="previewPhotos(event)">
+                        </label>
+                    </div>
+                    <div class="photo-preview" id="photo-preview"></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">Enregistrer le sinistre</button>
+                    <button type="button" class="btn-cancel" onclick="goBackToDetail()">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-view" class="view">
+    <div class="header">
+        <div class="header-content">
+            <h2>Gestion des Sinistres</h2>
+            <button class="btn-back" onclick="showView('home')">← Retour</button>
+        </div>
+    </div>
+    <div class="admin container" style="padding: 2rem 1rem; background: #f5f5f5; min-height: 100vh;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 2rem;">
+            <div style="background: white; border-radius: 8px; padding: 1rem;">
+                <div style="font-size: 11px; color: #999; font-weight: 500; margin-bottom: 0.5rem;">EN ATTENTE</div>
+                <div style="font-size: 22px; font-weight: 500; color: #0D47A1;">2</div>
+            </div>
+            <div style="background: white; border-radius: 8px; padding: 1rem;">
+                <div style="font-size: 11px; color: #999; font-weight: 500; margin-bottom: 0.5rem;">EN COURS</div>
+                <div style="font-size: 22px; font-weight: 500; color: #0D47A1;">1</div>
+            </div>
+            <div style="background: white; border-radius: 8px; padding: 1rem;">
+                <div style="font-size: 11px; color: #999; font-weight: 500; margin-bottom: 0.5rem;">TOTAL</div>
+                <div style="font-size: 22px; font-weight: 500; color: #0D47A1;">3</div>
+            </div>
+        </div>
+
+        <div style="background: white; border: 1px solid #e0e0e0; border-radius: 12px; overflow: hidden;">
+            <div style="background: #f5f5f5; padding: 1rem; border-bottom: 1px solid #e0e0e0;">
+                <h3 style="font-size: 14px; font-weight: 500; color: #212121; margin: 0;">Tous les sinistres</h3>
+            </div>
+            <div id="sinistres-table"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentCoproId = null;
+    let photoFiles = [];
+
+    const mockData = {
+        copros: [
+            { id: 1, address: "Rue de la Paix #45", ref: "CAP-2024-001", contact: "Jean Dupont", phone: "06 12 34 56 78", email: "jean@example.com", status: "warning", sinistres: 1 },
+            { id: 2, address: "Boulevard Central #12", ref: "CAP-2024-002", contact: "Marie Martin", phone: "06 98 76 54 32", email: "marie@example.com", status: "success", sinistres: 0 }
+        ],
+        sinistres: [
+            { id: "SIN-047", copro: 1, type: "Dégâts des eaux", zone: "Cuisine", date: "15/04/2024", cause: "Fuite tuyauterie", status: "rdv", notes: "Dégât cuisine suite fuite tuyauterie" },
+            { id: "SIN-048", copro: 2, type: "Infiltration", zone: "Toiture", date: "10/05/2024", cause: "Problème d'étanchéité", status: "demande", notes: "Infiltration toiture suite pluie" }
+        ]
+    };
+
+    const statusLabels = {
+        "demande": "Demande reçue",
+        "rdv": "RDV pris",
+        "intervention": "Intervention",
+        "rapport": "Rapport rédigé"
+    };
+
+    function showView(viewName) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(viewName + '-view').classList.add('active');
+    }
+
+    function showDetail(copro_id) {
+        currentCoproId = copro_id;
+        const copro = mockData.copros.find(c => c.id === copro_id);
+        document.getElementById('detail-address').textContent = copro.address;
+        document.getElementById('detail-ref').textContent = 'Ref: ' + copro.ref;
+        document.getElementById('detail-contact').textContent = copro.contact;
+        document.getElementById('detail-phone').textContent = copro.phone;
+        document.getElementById('detail-email').textContent = copro.email;
+
+        const sinistres = mockData.sinistres.filter(s => s.copro === copro_id);
+        const sinistresHtml = sinistres.length > 0
+            ? sinistres.map(s => `
+                <div class="sinistre-card">
+                    <div class="sinistre-header">
+                        <div class="sinistre-id">${s.id} - ${s.type}</div>
+                        <div class="sinistre-meta">${s.zone} • ${s.date}</div>
+                    </div>
+                    <div class="sinistre-notes"><strong>Cause:</strong> ${s.cause}</div>
+                    <div class="sinistre-notes">${s.notes}</div>
+                    <div class="status-badge ${s.status === 'demande' ? 'status-warning' : 'status-success'}">
+                        ${statusLabels[s.status]}
+                    </div>
+                </div>
+            `).join('')
+            : '<div class="empty-state">✅ Aucun sinistre en cours</div>';
+
+        document.getElementById('sinistres-list').innerHTML = sinistresHtml;
+        showView('detail');
+    }
+
+    function showForm() {
+        const copro = mockData.copros.find(c => c.id === currentCoproId);
+        document.getElementById('form-copro-name').textContent = copro.address;
+        photoFiles = [];
+        document.getElementById('photo-preview').innerHTML = '';
+        document.getElementById('type-sinistre').value = '';
+        document.getElementById('zone-affected').value = '';
+        document.getElementById('date-discovery').value = '';
+        document.getElementById('cause').value = '';
+        document.getElementById('mesures').value = '';
+        document.getElementById('observations').value = '';
+        document.getElementById('sinistres-precedents').value = '';
+        showView('form');
+    }
+
+    function goBackToDetail() {
+        showDetail(currentCoproId);
+    }
+
+    function previewPhotos(event) {
+        const files = Array.from(event.target.files);
+        photoFiles = files;
+
+        const preview = document.getElementById('photo-preview');
+        preview.innerHTML = '';
+
+        files.forEach((file, idx) => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const div = document.createElement('div');
+                div.className = 'photo-item';
+                div.style.background = `url('${e.target.result}')`;
+                div.style.backgroundSize = 'cover';
+                div.style.backgroundPosition = 'center';
+                preview.appendChild(div);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function submitForm(event) {
+        event.preventDefault();
+
+        const type = document.getElementById('type-sinistre').value;
+        const zone = document.getElementById('zone-affected').value;
+        const date = document.getElementById('date-discovery').value;
+        const cause = document.getElementById('cause').value;
+
+        // Créer un nouveau sinistre
+        const newSinistre = {
+            id: 'SIN-' + Math.floor(Math.random() * 1000),
+            copro: currentCoproId,
+            type: type === 'degat-eaux' ? 'Dégâts des eaux' : type === 'humidite' ? 'Humidité' : 'Infiltration',
+            zone: zone,
+            date: new Date(date).toLocaleDateString('fr-FR'),
+            cause: cause,
+            status: 'demande',
+            notes: 'Nouveau sinistre enregistré'
+        };
+
+        mockData.sinistres.push(newSinistre);
+
+        alert('✅ Sinistre enregistré avec succès!');
+        showDetail(currentCoproId);
+    }
+
+    // Init admin table
+    const tableHtml = mockData.sinistres.map(s => {
+        const copro = mockData.copros.find(c => c.id === s.copro);
+        return `
+            <div style="padding: 1rem; border-bottom: 1px solid #e0e0e0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; align-items: center;">
+                <div>
+                    <div style="font-weight: 500; font-size: 13px; color: #0D47A1;">${s.id}</div>
+                    <div style="font-size: 11px; color: #999;">${s.type}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: #212121;">${copro.address}</div>
+                    <div style="font-size: 11px; color: #999;">${s.zone} • ${s.date}</div>
+                </div>
+                <div style="text-align: right;">
+                    <div class="status-badge ${s.status === 'demande' ? 'status-warning' : 'status-success'}">
+                        ${statusLabels[s.status]}
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+    document.getElementById('sinistres-table').innerHTML = tableHtml;
+</script>
+
+</body>
+</html>
